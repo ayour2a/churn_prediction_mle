@@ -72,6 +72,16 @@ uv sync
 
 This creates a `.venv` folder in the project and installs everything. It takes a minute the first time.
 
+The VS Code settings in this project point the Python interpreter and terminal
+environment at this `.venv`. If a terminal was opened before these settings
+were loaded, close and reopen it. If `VIRTUAL_ENV` still contains a stale path,
+clear it before running `uv`:
+
+```powershell
+Remove-Item Env:VIRTUAL_ENV -ErrorAction SilentlyContinue
+uv sync
+```
+
 ## Step 5. Register the notebook kernel
 
 ```bash
