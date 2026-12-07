@@ -1,5 +1,5 @@
 {
-  "model_version": "churn-20261125T192057662403Z",
+  "model_version": "churn-20261207T040838725695Z",
   "threshold": 0.5,
   "source_candidate": "xgboost_tuned",
   "parameters": {
@@ -20,8 +20,8 @@
   "versions": {
     "xgboost": "3.4.1",
     "scikit-learn": "1.9.1",
-    "pandas": "3.0.6",
-    "numpy": "2.5.3",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
     "shap": "0.54.1"
   }
 }

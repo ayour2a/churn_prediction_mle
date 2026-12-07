@@ -10,7 +10,7 @@
           "min_value": 1
         },
         "meta": {},
-        "id": "a4cbb1d0-9165-42b4-bc21-bff57159bd6f",
+        "id": "80d5a353-1b27-4f7c-9712-87d8894ee21c",
         "severity": "critical"
       },
       "result": {},
@@ -30,7 +30,7 @@
           "column": "customerID"
         },
         "meta": {},
-        "id": "2563dd51-52c4-4a3e-8efd-d8513367fe19",
+        "id": "7fb81eee-d3e5-439b-bf2e-9368b9e4db75",
         "severity": "critical"
       },
       "result": {},
@@ -50,7 +50,7 @@
           "column": "customerID"
         },
         "meta": {},
-        "id": "011be74e-c33a-4f6d-a324-318de2b28124",
+        "id": "acebfd00-45e1-4fb6-b7ef-81eb7407acf8",
         "severity": "critical"
       },
       "result": {},
@@ -70,7 +70,7 @@
           "column": "gender"
         },
         "meta": {},
-        "id": "2be5bacd-3e5e-473c-8f25-e1ef4cb86a52",
+        "id": "710a667b-949d-4d43-9be7-8fd67bec37c1",
         "severity": "critical"
       },
       "result": {},
@@ -94,7 +94,7 @@
           ]
         },
         "meta": {},
-        "id": "4226a644-9a35-468c-9c21-30ddba9f25f8",
+        "id": "e89f8f1d-9ee2-4c1d-8882-6eaf23bb06b7",
         "severity": "critical"
       },
       "result": {},
@@ -114,7 +114,7 @@
           "column": "SeniorCitizen"
         },
         "meta": {},
-        "id": "35eec1bf-554c-4a12-ba8c-cd69767e140b",
+        "id": "b1e90d33-5b83-4e36-82e6-8aa95c610db9",
         "severity": "critical"
       },
       "result": {},
@@ -138,7 +138,7 @@
           ]
         },
         "meta": {},
-        "id": "8dc8070f-7031-4c55-8299-e2e5808190de",
+        "id": "246977bf-1b57-43cd-a9b1-d1d3eabb0f7a",
         "severity": "critical"
       },
       "result": {},
@@ -158,7 +158,7 @@
           "column": "Partner"
         },
         "meta": {},
-        "id": "70f34f94-3751-45ce-98fc-20c8e9869469",
+        "id": "58bd3866-6f1c-4d6c-a256-ceedea957208",
         "severity": "critical"
       },
       "result": {},
@@ -182,7 +182,7 @@
           ]
         },
         "meta": {},
-        "id": "55fb0b12-b50b-4265-9a37-07ef03e31b2d",
+        "id": "fa04a583-35e9-4086-99aa-48179fadc136",
         "severity": "critical"
       },
       "result": {},
@@ -202,7 +202,7 @@
           "column": "Dependents"
         },
         "meta": {},
-        "id": "5abcf0d6-c18f-4de5-ac45-6cee291133eb",
+        "id": "c08c30ee-37f3-441b-8f2a-4885c4936961",
         "severity": "critical"
       },
       "result": {},
@@ -226,7 +226,7 @@
           ]
         },
         "meta": {},
-        "id": "b4bc4390-909a-4462-91e1-f8a6676f548d",
+        "id": "bbc2451c-cbcf-4556-a474-a7fb9049248d",
         "severity": "critical"
       },
       "result": {},
@@ -246,7 +246,7 @@
           "column": "tenure"
         },
         "meta": {},
-        "id": "bc823ae2-90f2-4c38-9899-dc6993e124ac",
+        "id": "768d706a-b676-40a3-a061-bc2cab48e550",
         "severity": "critical"
       },
       "result": {},
@@ -267,7 +267,7 @@
           "min_value": 0.0
         },
         "meta": {},
-        "id": "a3abb1b5-9365-4d5b-a111-f7325f4da2be",
+        "id": "db37308f-72a0-4ee9-a7cd-f736c43ab0b0",
         "severity": "critical"
       },
       "result": {},
@@ -287,7 +287,7 @@
           "column": "PhoneService"
         },
         "meta": {},
-        "id": "3c71c815-8ccb-48da-a607-5f171b724ca6",
+        "id": "2e264940-4204-4fb0-a89b-f05f151e86bf",
         "severity": "critical"
       },
       "result": {},
@@ -311,7 +311,7 @@
           ]
         },
         "meta": {},
-        "id": "4b8c4a9d-767c-4ee6-bbe3-08e86548b69b",
+        "id": "5565001e-7f16-4cbc-83a0-27e6153d1079",
         "severity": "critical"
       },
       "result": {},
@@ -331,7 +331,7 @@
           "column": "MultipleLines"
         },
         "meta": {},
-        "id": "085d9d61-88e6-499d-8888-8ada57bebaa5",
+        "id": "f37b25d3-8a8f-4e9d-bce0-796347ea35de",
         "severity": "critical"
       },
       "result": {},
@@ -356,7 +356,7 @@
           ]
         },
         "meta": {},
-        "id": "b04e1c4b-1e12-4f2d-9824-938719b80282",
+        "id": "98768c60-dc27-41d1-a491-14d1ff2cfcd0",
         "severity": "critical"
       },
       "result": {},
@@ -376,7 +376,7 @@
           "column": "InternetService"
         },
         "meta": {},
-        "id": "be395182-e36a-4abb-a06d-aed662f1b25d",
+        "id": "c6cceb8f-b140-435a-b01c-13af35b6968e",
         "severity": "critical"
       },
       "result": {},
@@ -401,7 +401,7 @@
           ]
         },
         "meta": {},
-        "id": "ced72ada-5258-406e-a208-8acb3eb43fe2",
+        "id": "d39e3935-92a1-49ee-9f2c-54f69e1421f9",
         "severity": "critical"
       },
       "result": {},
@@ -421,7 +421,7 @@
           "column": "OnlineSecurity"
         },
         "meta": {},
-        "id": "d85bf60d-98cf-401f-88f3-b7b16fd3808a",
+        "id": "f9547113-4291-43a6-a171-fbe820f397d7",
         "severity": "critical"
       },
       "result": {},
@@ -446,7 +446,7 @@
           ]
         },
         "meta": {},
-        "id": "f91924d7-6ff4-4b15-b365-308b42d49283",
+        "id": "9ff1baaf-6b12-486c-af79-40daa5a66f38",
         "severity": "critical"
       },
       "result": {},
@@ -466,7 +466,7 @@
           "column": "OnlineBackup"
         },
         "meta": {},
-        "id": "9039a3c1-0bfb-453a-b7b1-51f778accfcf",
+        "id": "ec2d9cac-b2b3-4e53-a7f0-3a934f2a5ed6",
         "severity": "critical"
       },
       "result": {},
@@ -491,7 +491,7 @@
           ]
         },
         "meta": {},
-        "id": "9865b93b-76a5-4d3b-b26d-6e59162f02dc",
+        "id": "2dafb7d1-74d5-4211-83a3-b6fd4563c815",
         "severity": "critical"
       },
       "result": {},
@@ -511,7 +511,7 @@
           "column": "DeviceProtection"
         },
         "meta": {},
-        "id": "adad55ae-2042-421c-b0b7-d7a5d7784475",
+        "id": "2dd00245-e3b0-443f-ad34-af8ba9eaf0f6",
         "severity": "critical"
       },
       "result": {},
@@ -536,7 +536,7 @@
           ]
         },
         "meta": {},
-        "id": "a371d5c5-e292-49e9-b4c1-d964353ba5e5",
+        "id": "78dc83d9-6a59-4d96-b909-5f8935c04bb6",
         "severity": "critical"
       },
       "result": {},
@@ -556,7 +556,7 @@
           "column": "TechSupport"
         },
         "meta": {},
-        "id": "e7c63d67-7966-40d1-a79a-ad4f227a35de",
+        "id": "daece484-84dc-4252-8e5d-b09cdfdb5c34",
         "severity": "critical"
       },
       "result": {},
@@ -581,7 +581,7 @@
           ]
         },
         "meta": {},
-        "id": "874aa02a-6a97-4d1f-a961-f314278f3772",
+        "id": "04072801-fe1f-4791-8172-01f24f12b7ee",
         "severity": "critical"
       },
       "result": {},
@@ -601,7 +601,7 @@
           "column": "StreamingTV"
         },
         "meta": {},
-        "id": "097b4577-3d79-4817-a1b6-88250890ad0c",
+        "id": "80d07e15-7595-452c-abb6-b5ebb01318bd",
         "severity": "critical"
       },
       "result": {},
@@ -626,7 +626,7 @@
           ]
         },
         "meta": {},
-        "id": "c064d32d-5048-4342-99c2-3f4c07f79476",
+        "id": "abedcecd-5602-4f19-98a6-2e5b5511ef0c",
         "severity": "critical"
       },
       "result": {},
@@ -646,7 +646,7 @@
           "column": "StreamingMovies"
         },
         "meta": {},
-        "id": "f333fd04-4ae0-4498-934c-6f2199d465c0",
+        "id": "bd63da68-5329-42ab-9d15-5193afcc6ebe",
         "severity": "critical"
       },
       "result": {},
@@ -671,7 +671,7 @@
           ]
         },
         "meta": {},
-        "id": "ddca573f-896b-4df7-ad39-35ef77d21a4b",
+        "id": "0a3e2087-f59d-4932-9544-d9ff9e8e1268",
         "severity": "critical"
       },
       "result": {},
@@ -691,7 +691,7 @@
           "column": "Contract"
         },
         "meta": {},
-        "id": "ffa9de33-5732-4698-b9c8-175e7492b29f",
+        "id": "43dad3ef-0be3-4686-8be1-3a322d6378b0",
         "severity": "critical"
       },
       "result": {},
@@ -716,7 +716,7 @@
           ]
         },
         "meta": {},
-        "id": "d93917b0-e407-4a3e-a67e-3308e9cc69ab",
+        "id": "0db32688-5946-4a41-8e46-d965268c42d7",
         "severity": "critical"
       },
       "result": {},
@@ -736,7 +736,7 @@
           "column": "PaperlessBilling"
         },
         "meta": {},
-        "id": "ad403b8d-b77e-4cc8-89c6-6b553da3616b",
+        "id": "28b8c685-ca49-4cae-a6be-1638f2da549c",
         "severity": "critical"
       },
       "result": {},
@@ -760,7 +760,7 @@
           ]
         },
         "meta": {},
-        "id": "5f9ccf12-b32f-4f39-8b7a-34cb4f139de5",
+        "id": "9acff3ed-754b-43dc-af1a-6d0205768414",
         "severity": "critical"
       },
       "result": {},
@@ -780,7 +780,7 @@
           "column": "PaymentMethod"
         },
         "meta": {},
-        "id": "ec69d5d6-0351-4b71-bba3-a38968a0d147",
+        "id": "e7436214-6222-4d15-a3cb-29640db0ec8e",
         "severity": "critical"
       },
       "result": {},
@@ -806,7 +806,7 @@
           ]
         },
         "meta": {},
-        "id": "705fc259-7ba3-4207-8e57-a812ad3cc8ca",
+        "id": "111dc639-5e31-48e3-b219-d0d7548e569e",
         "severity": "critical"
       },
       "result": {},
@@ -826,7 +826,7 @@
           "column": "MonthlyCharges"
         },
         "meta": {},
-        "id": "49476108-074a-4911-919b-cf904022a099",
+        "id": "533f7632-2f90-49df-8a6b-b468d1ac8b08",
         "severity": "critical"
       },
       "result": {},
@@ -847,7 +847,7 @@
           "min_value": 0.0
         },
         "meta": {},
-        "id": "83952f25-181b-44fc-81cb-6ccf8792706f",
+        "id": "634965e9-7569-4210-87bb-19bfc399735d",
         "severity": "critical"
       },
       "result": {},
@@ -867,7 +867,7 @@
           "column": "Churn"
         },
         "meta": {},
-        "id": "a03423c1-62f5-4840-aca9-58766c6b2319",
+        "id": "9c4008e3-a80f-4017-abde-654ba0bf206d",
         "severity": "critical"
       },
       "result": {},
@@ -893,7 +893,7 @@
           ]
         },
         "meta": {},
-        "id": "783154c5-acf9-4471-a975-0d3387355d28",
+        "id": "92f57bf2-1567-4293-a058-151c12489106",
         "severity": "critical"
       },
       "result": {},
@@ -914,12 +914,12 @@
     "success_percent": 100.0
   },
   "meta": {
-    "great_expectations_version": "1.24.1",
+    "great_expectations_version": "1.25.0",
     "batch_spec": {
       "batch_data": "PandasDataFrame"
     },
     "batch_markers": {
-      "ge_load_time": "20261110T184629.875218Z",
+      "ge_load_time": "20261207T040722.551777Z",
       "pandas_data_fingerprint": "f9f4f73d61e3230ca8f79ef53b624a80"
     },
     "active_batch_definition": {
@@ -930,13 +930,13 @@
         "dataframe": "<DATAFRAME>"
       }
     },
-    "validation_id": "ca99f459-bdbc-4aba-a968-60768c52d7a3",
+    "validation_id": "d0ef8425-e7ff-4e9f-ba22-607eb8163272",
     "checkpoint_id": null,
     "run_id": {
       "run_name": null,
-      "run_time": "2026-11-10T11:46:30.008588-07:00"
+      "run_time": "2026-12-06T21:07:22.696796-07:00"
     },
-    "validation_time": "2026-11-10T18:46:30.008588+00:00",
+    "validation_time": "2026-12-07T04:07:22.696796+00:00",
     "batch_parameters": {
       "dataframe": "<DATAFRAME>"
     }

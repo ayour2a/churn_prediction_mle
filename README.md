@@ -1,9 +1,8 @@
 # Customer Churn Prediction
 
-A machine-learning project for exploring and preparing the IBM Telco Customer
-Churn dataset. The current workflow downloads the source data, creates
-reproducible train/evaluation/holdout splits, and starts exploratory data
-analysis. Model training and prediction are not implemented yet.
+A machine-learning project for preparing the IBM Telco Customer Churn dataset,
+training churn models, serving predictions through FastAPI, and presenting them
+through a Streamlit customer-retention workspace.
 
 ## Current workflow
 
@@ -73,21 +72,55 @@ cleaning and processed-data pipeline is not yet in place.
 uv run pytest
 ```
 
+## Run the API and Streamlit frontend
+
+Start both services with Docker Compose:
+
+```powershell
+docker compose up -d --build
+```
+
+- Streamlit workspace: http://127.0.0.1:8501
+- API documentation: http://127.0.0.1:8000/docs
+- API health: http://127.0.0.1:8000/health
+
+Stop both services with:
+
+```powershell
+docker compose down
+```
+
+For local development, install the project dependencies and run each process
+in a separate terminal:
+
+```powershell
+uv sync --group dev
+uv run uvicorn src.api.main:app --host 127.0.0.1 --port 8000
+uv run streamlit run src/ui/app.py --server.address 127.0.0.1 --server.port 8501
+```
+
 ## Project layout
 
 ```text
-configs/                 Configuration files (currently a placeholder)
+configs/                 Training and pipeline configuration
 data/
   kagglehub/             KaggleHub download cache
   raw/                   Downloaded source data and notebook-generated splits
-  processed/             Reserved for processed data
-models/                  Reserved for model artifacts
+  processed/             Cleaning and feature-engineering outputs
+models/                  Trained model and serving artifacts
 notebooks/
   00_data_spilt.ipynb    Download and stratified split workflow
   01_EDA_cleaning.ipynb  Initial exploratory data analysis
+  02_feature_engineering.ipynb
+  03_baseline_models.ipynb
+  04_xgboost_tuning.ipynb
 src/
+  api/                   FastAPI application and schemas
   feature_pipeline/
     load.py              Kaggle dataset download helper
+  inference_pipeline/    Frozen-model prediction
+  training_pipeline/     Model training
+  ui/                    Streamlit workspace
   utils/
     paths.py             Project and data directory paths
 tests/                   Pytest test directory
@@ -95,9 +128,3 @@ tests/                   Pytest test directory
 
 Data under `data/` is ignored by Git. Run the download and notebook steps
 locally to generate it.
-
-## Planned work
-
-The project metadata describes a broader churn-prediction application, but the
-current repository does not yet include feature engineering, model training or
-evaluation code, a prediction API, or a user interface.

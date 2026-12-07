@@ -1,0 +1,14 @@
+**
+!Dockerfile.frontend
+!requirements-ui.txt
+!.streamlit/
+!.streamlit/config.toml
+!src/
+!src/__init__.py
+!src/api/
+!src/api/__init__.py
+!src/api/schemas.py
+!src/ui/
+!src/ui/**
+**/__pycache__/
+**/*.pyc
