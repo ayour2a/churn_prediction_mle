@@ -1,70 +1,79 @@
-# Customer Churn Prediction
+# Telecom Customer Retention Intelligence
 
-A machine-learning project for preparing the IBM Telco Customer Churn dataset,
-training churn models, serving predictions through FastAPI, and presenting them
-through a Streamlit customer-retention workspace.
+Customer churn puts recurring revenue and customer relationships at risk. This
+project helps telecom retention teams focus their attention by turning customer
+account data into churn-risk estimates and explanations they can review before
+starting a retention conversation. Predictions are decision support, not
+certainty about why a customer may leave.
 
-## Current workflow
+The application combines an XGBoost model with SHAP explanations, a FastAPI
+prediction service, and a Streamlit retention workspace. Teams can prepare
+customer files, assess individual customers or batches, and review estimated
+risk alongside the signals that raise each estimate.
 
-1. Download the public
-   [Telco Customer Churn dataset](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
-   using KaggleHub.
-2. Split the records into training (70%), evaluation (15%), and holdout (15%)
-   sets. The split is stratified by `Churn` and uses random seed `42`.
-3. Check that the splits are complete and that no `customerID` appears in more
-   than one split.
-4. Explore the training and evaluation data in the EDA notebook.
+## Architecture
 
-## Requirements
+![Project architecture](docs/architecture.png)
+
+## How it works
+
+1. **Prepare the data:** download the public Telco Customer Churn dataset,
+   create stratified data splits, and validate customer records.
+2. **Clean and prepare features:** the implemented pipeline trims text,
+   normalizes charge values, removes duplicate customer IDs, encodes churn
+   labels, simplifies service categories, and builds model features. It checks
+   the cleaned data and feature schema before saving the training and
+   evaluation datasets.
+3. **Train and explain:** train and evaluate an XGBoost classifier. At
+   prediction time, SHAP identifies the strongest risk-raising signals for
+   each customer.
+4. **Serve retention decisions:** FastAPI provides single-customer and batch
+   scoring; Streamlit provides a workspace for customer files, portfolio
+   review, and individual assessments.
+
+## Run the application
+
+### Requirements
 
 - Python 3.10 or newer
 - [uv](https://docs.astral.sh/uv/)
+- Docker Desktop (for the containerized application)
 
-## Setup
+### Prepare the data
 
 From the project directory:
 
 ```powershell
 uv sync --group dev
-```
-
-This installs the project dependencies and the development dependencies used
-for notebooks and tests.
-
-## Download the data
-
-Download the raw CSV to `data/raw/telco_churn.csv`:
-
-```powershell
 uv run python -m src.feature_pipeline.load
 ```
 
-The downloader skips the download when that file already exists. To force a
-fresh download, call it with `force=True` from Python:
+Run `notebooks/00_data_spilt.ipynb` to create the stratified train, evaluation,
+and holdout splits in `data/raw/`. Then run the cleaning and feature pipeline:
 
-```python
-from src.feature_pipeline.load import download_raw_data
-
-download_raw_data(force=True)
+```powershell
+uv run python -m src.feature_pipeline.build
 ```
 
-If the automatic download is unavailable, download the CSV from the Kaggle
-dataset page linked above and save it as `data/raw/telco_churn.csv`.
+The pipeline validates incoming and cleaned training/evaluation data, learns
+the categorical encoder from training data only, and writes the processed
+features and serving feature artifacts. The holdout split is kept separate.
 
-## Run the notebooks
+### Start the services
 
-Open the notebooks in `notebooks/` in VS Code with the project Python
-environment selected, then run their cells in order:
+```powershell
+docker compose up -d --build
+```
 
-- `00_data_spilt.ipynb` downloads and inspects the source data, makes the
-  stratified splits, and writes `train.csv`, `eval.csv`, and `holdout.csv` to
-  `data/raw/`.
-- `01_EDA_cleaning.ipynb` loads the training and evaluation splits and begins
-  exploratory analysis.
+- Retention workspace: http://127.0.0.1:8501
+- Prediction API documentation: http://127.0.0.1:8000/docs
+- API health: http://127.0.0.1:8000/health
 
-The split notebook must be run before the EDA notebook. Despite its filename,
-the EDA notebook currently contains the initial inspection steps; a completed
-cleaning and processed-data pipeline is not yet in place.
+Stop the services with:
+
+```powershell
+docker compose down
+```
 
 ## Run tests
 
@@ -72,59 +81,22 @@ cleaning and processed-data pipeline is not yet in place.
 uv run pytest
 ```
 
-## Run the API and Streamlit frontend
-
-Start both services with Docker Compose:
-
-```powershell
-docker compose up -d --build
-```
-
-- Streamlit workspace: http://127.0.0.1:8501
-- API documentation: http://127.0.0.1:8000/docs
-- API health: http://127.0.0.1:8000/health
-
-Stop both services with:
-
-```powershell
-docker compose down
-```
-
-For local development, install the project dependencies and run each process
-in a separate terminal:
-
-```powershell
-uv sync --group dev
-uv run uvicorn src.api.main:app --host 127.0.0.1 --port 8000
-uv run streamlit run src/ui/app.py --server.address 127.0.0.1 --server.port 8501
-```
-
 ## Project layout
 
 ```text
 configs/                 Training and pipeline configuration
-data/
-  kagglehub/             KaggleHub download cache
-  raw/                   Downloaded source data and notebook-generated splits
-  processed/             Cleaning and feature-engineering outputs
-models/                  Trained model and serving artifacts
-notebooks/
-  00_data_spilt.ipynb    Download and stratified split workflow
-  01_EDA_cleaning.ipynb  Initial exploratory data analysis
-  02_feature_engineering.ipynb
-  03_baseline_models.ipynb
-  04_xgboost_tuning.ipynb
+data/                    Raw, split, and processed customer datasets
+docs/                    Project documentation and architecture diagram
+models/                  Model, encoder, and serving artifacts
+notebooks/               Data exploration, feature engineering, and modeling
 src/
-  api/                   FastAPI application and schemas
-  feature_pipeline/
-    load.py              Kaggle dataset download helper
-  inference_pipeline/    Frozen-model prediction
-  training_pipeline/     Model training
-  ui/                    Streamlit workspace
-  utils/
-    paths.py             Project and data directory paths
-tests/                   Pytest test directory
+  api/                   FastAPI application and request/response schemas
+  feature_pipeline/      Data download, cleaning, validation, and features
+  inference_pipeline/    XGBoost predictions and SHAP explanations
+  training_pipeline/     Model training and evaluation
+  ui/                    Streamlit retention workspace
+tests/                   Pipeline, API, and UI tests
 ```
 
-Data under `data/` is ignored by Git. Run the download and notebook steps
-locally to generate it.
+Data under `data/` is ignored by Git. Download the source data and run the
+notebook split step locally to generate it.
