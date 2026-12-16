@@ -1,14 +1,13 @@
 """Run after the feature and training pipelines; fixtures use local course artifacts."""
 import json
-import joblib
 import numpy as np
 import pandas as pd
 import pytest
 import src.training_pipeline.train as training
-from src.utils.paths import RAW_DIR, PROCESSED_DIR, MODELS_DIR, PROJECT_ROOT
-from src.feature_pipeline.preprocess import clean, prepare, transform_features, cat_cols
+from src.feature_pipeline.load import download_raw_data
+from src.utils.paths import RAW_DIR, PROCESSED_DIR, PROJECT_ROOT
+from src.feature_pipeline.preprocess import clean, transform_features
 from src.feature_pipeline.validate import validate_data
-from src.feature_pipeline.build import FEATURE_DIR
 from src.inference_pipeline.predict import Predictor
 
 
@@ -31,12 +30,12 @@ def test_tuned_candidate_uses_saved_search_parameters(tmp_path, monkeypatch):
     name, params = training.selected_parameters()
     assert name == "xgboost_tuned" and params == {"n_estimators": 300}
 
-def test_extracted_features_match_notebook_outputs():
+def test_extracted_features_match_notebook_outputs(serving_encoder):
     raw = pd.read_csv(RAW_DIR / "train.csv")
     expected = pd.read_csv(PROCESSED_DIR / "features_train.csv")
-    columns = json.loads((MODELS_DIR / "feature_columns.json").read_text())
-    encoder = joblib.load(FEATURE_DIR / "encoder.joblib")
-    actual = transform_features(clean(raw), encoder, columns)
+    bundle = PROJECT_ROOT / "deploy" / "model"
+    columns = json.loads((bundle / "feature_columns.json").read_text())
+    actual = transform_features(clean(raw), serving_encoder, columns)
     np.testing.assert_allclose(actual.to_numpy(), expected[columns].to_numpy(), atol=1e-9)
 
 @pytest.mark.parametrize("problem", ["negative", "duplicate", "category", "missing", "label"])
@@ -60,6 +59,15 @@ def test_known_blank_is_fixed_before_cleaned_validation(tmp_path):
     cleaned = clean(raw)
     validate_data(cleaned, tmp_path / "cleaned.json", cleaned=True)
     assert cleaned.iloc[0].TotalCharges == 0
+
+def test_download_failure_preserves_original_exception(tmp_path, monkeypatch):
+    def fail_download(*args, **kwargs):
+        raise OSError("offline")
+
+    monkeypatch.setattr("src.feature_pipeline.load.kagglehub.dataset_download", fail_download)
+    with pytest.raises(RuntimeError, match="Could not download") as error:
+        download_raw_data(tmp_path)
+    assert isinstance(error.value.__cause__, OSError)
 
 def test_single_and_batch_predictions_agree():
     records = json.loads((PROJECT_ROOT / "examples/batch.json").read_text())["customers"]

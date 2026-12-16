@@ -1,7 +1,13 @@
-"""Launch from the repository root: python -m streamlit run src/ui/app.py."""
+"""Streamlit frontend: run make ui from the repository root; the API runs in Docker."""
 from io import BytesIO
 from pathlib import Path
+import sys
 from typing import get_args
+
+# Cloud can launch this nested script without putting the repository on sys.path.
+PROJECT_ROOT = str(Path(__file__).resolve().parents[2])
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
 
 import pandas as pd
 import streamlit as st
@@ -17,6 +23,14 @@ st.set_page_config(page_title="Retain · Customer retention", page_icon="◒", l
 st.markdown(f"<style>{Path(__file__).with_name('styles.css').read_text()}</style>", unsafe_allow_html=True)
 
 PAGES = ["Overview", "Upload customers", "Single customer"]
+
+
+def prediction_client():
+    try:
+        settings = {"CHURN_API_URL": st.secrets.get("CHURN_API_URL")}
+    except FileNotFoundError:
+        settings = {}
+    return PredictionClient(settings=settings)
 
 
 def navigate(page):
@@ -61,7 +75,7 @@ def assess_workspace():
     current.pop("assessment_error", None)
     progress = st.progress(0.0, text="Assessing customer risk…")
     try:
-        client = PredictionClient()
+        client = prediction_client()
         version = client.health()["model_version"]
         saved = current.setdefault("predictions", {})
         if any(result["model_version"] != version for result in saved.values()):
@@ -313,7 +327,7 @@ def single_customer():
                     st.session_state.single_record = ready
                     try:
                         with st.spinner("Assessing customer…"):
-                            st.session_state.single_prediction = PredictionClient().predict(ready.iloc[0].to_dict())
+                            st.session_state.single_prediction = prediction_client().predict(ready.iloc[0].to_dict())
                     except PredictionError as exc:
                         st.error(str(exc))
             prediction_panel(st.session_state.get("single_prediction"))

@@ -3,11 +3,10 @@ from pathlib import Path
 
 MARKER = "pyproject.toml"
 
-
 def find_project_root(start: Path | str | None = None, marker: str = MARKER) -> Path:
-    """Walk upward from the supplied path until a folder containing marker is found."""
+    """Walk up from `start` (default: this file) until a folder containing `marker` is found."""
     override = os.environ.get("CHURN_PROJECT_ROOT")
-    if override:
+    if override and start is None:
         return Path(override).resolve()
 
     start_path = Path(start) if start is not None else Path(__file__)
@@ -15,8 +14,7 @@ def find_project_root(start: Path | str | None = None, marker: str = MARKER) -> 
     for folder in [start_path, *start_path.parents]:
         if (folder / marker).exists():
             return folder
-
-    raise FileNotFoundError(f"could not find '{marker}' above {start_path}")
+    raise FileNotFoundError(f"Could not find '{marker}' above {start_path}")
 
 
 PROJECT_ROOT = find_project_root()

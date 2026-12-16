@@ -1,0 +1,27 @@
+{
+  "model_version": "churn-20261121T222842842942Z",
+  "threshold": 0.5,
+  "source_candidate": "xgboost_tuned",
+  "parameters": {
+    "n_estimators": 500,
+    "learning_rate": 0.017605621624623004,
+    "max_depth": 2,
+    "subsample": 0.6683922887399896,
+    "colsample_bytree": 0.7325459029822387,
+    "min_child_weight": 7
+  },
+  "eval_metrics": {
+    "roc_auc": 0.8521216863033874,
+    "precision": 0.648068669527897,
+    "recall": 0.5392857142857143,
+    "f1": 0.5886939571150097
+  },
+  "holdout_used": false,
+  "versions": {
+    "xgboost": "3.2.0",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.0.6",
+    "numpy": "2.4.6",
+    "shap": "0.51.0"
+  }
+}

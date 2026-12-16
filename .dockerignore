@@ -1,21 +1,19 @@
-# Exclude all files and folders from the Docker build context by default.
 **
-
-# The ! prefix includes a file or folder again.
-# Include the Dockerfile and the list of Python dependencies.
 !Dockerfile
-!requirements-serving.txt
-
-# Include the application source folder and everything inside it.
+!requirements-api.txt
+!scripts/
+!scripts/export_bundle.py
+!deploy/
+!deploy/model/
+!deploy/model/*.json
 !src/
-!src/**
-
-# Include the models folder so Docker can reach week5_serving.
-# Include that model's files and subfolders.
-!models/
-!models/week5_serving/
-!models/week5_serving/**
-
-# Exclude Python cache folders and compiled bytecode, even inside src/.
+!src/__init__.py
+!src/api/
+!src/api/*.py
+!src/utils/
+!src/utils/*.py
+!src/inference_pipeline/
+!src/inference_pipeline/__init__.py
+!src/inference_pipeline/predict.py
 **/__pycache__/
 **/*.pyc

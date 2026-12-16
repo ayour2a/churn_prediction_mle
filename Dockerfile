@@ -1,47 +1,37 @@
-# Start with a lightweight Linux image that includes Python 3.12.
-FROM python:3.12-slim
+# The only backend image: FastAPI plus the XGBoost CPU library.
+ARG PYTHON_IMAGE=python:3.12-slim
+FROM ghcr.io/astral-sh/uv:0.9.9 AS uv-tool
 
-# Use /app as the working directory for the application.
+FROM ${PYTHON_IMAGE} AS builder
+COPY --from=uv-tool /uv /usr/local/bin/uv
+ENV UV_LINK_MODE=copy
+WORKDIR /build
+# Extract only the CPU library; do not install its Python dependencies.
+RUN --mount=type=cache,target=/root/.cache/uv \
+    printf '%s\n' 'xgboost-cpu==3.2.0 --hash=sha256:27f1b1642815c23ee73065d5702ad24c1c1649d63e4e2f498dc7e6a961012281 --hash=sha256:78fc90c09d7a1a1603ebb3a1c341689096797160c35a996d6a096b03e20caab4 --hash=sha256:896b9e2bc52ec0921edf92ddd1cebedf47032e94992b7aca0293524d380ce6e9 --hash=sha256:9c10b1653e1a689bf4094a328144cf3633c9be0e5217a76fbdc2fde6abcb2950 --hash=sha256:bfe72e42f73d2c6870a1a8b75324d56ae86ddad9abd4dccefeb36f2c3196dd48' \
+    | uv pip install --system --no-deps --require-hashes -r -
+COPY scripts/export_bundle.py ./export_bundle.py
+RUN python -c "from export_bundle import export_library; export_library('/export/libs')"
+COPY requirements-api.txt ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv venv --no-managed-python /opt/runtime \
+    && uv pip install --python /opt/runtime/bin/python --require-hashes -r requirements-api.txt
+
+FROM ${PYTHON_IMAGE} AS api
 WORKDIR /app
-
-# Copy the dependency list first so Docker can reuse the installation
-# when only the application code or model files change.
-COPY requirements-serving.txt .
-
-# Install the OpenMP runtime used by XGBoost and the pinned Python packages.
-# Remove package lists afterward to keep the image small.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libgomp1 \
-    && rm -rf /var/lib/apt/lists/* \
-    && python -m pip install --upgrade --timeout 120 --retries 10 "pip>=25.2,<27" \
-    && python -m pip install --no-cache-dir --timeout 120 --retries 10 \
-        --resume-retries 10 -r requirements-serving.txt
-
-# Copy the application source code into /app/src.
-COPY src ./src
-
-# Copy the model files used by the churn prediction API.
-COPY models/week5_serving ./models/week5_serving
-
-# Set the project root, skip writing .pyc files, and show Python logs immediately.
-ENV CHURN_PROJECT_ROOT=/app PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
-
-# Create a non-root user with a home directory.
+ENV PATH=/opt/runtime/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    CHURN_PROJECT_ROOT=/app XGBOOST_LIBRARY_PATH=/opt/xgboost/libxgboost.so \
+    LD_LIBRARY_PATH=/opt/xgboost
 RUN useradd --create-home appuser
-
-# Run the API and its health check as this user.
+COPY --from=builder /opt/runtime /opt/runtime
+COPY --from=builder /export/libs /opt/xgboost
+COPY deploy/model ./deploy/model
+COPY src/__init__.py ./src/__init__.py
+COPY src/api ./src/api
+COPY src/utils ./src/utils
+COPY src/inference_pipeline/__init__.py src/inference_pipeline/predict.py ./src/inference_pipeline/
 USER appuser
-
-# Document the port the API listens on. To access it from your computer,
-# publish the port when starting the container, e.g. with -p 8000:8000.
 EXPOSE 8000
-
-# Allow 30 seconds for startup, then check /health every 10 seconds.
-# The HTTP request times out after 3 seconds. Docker allows 5 seconds for
-# the whole check and marks the container unhealthy after 3 consecutive failures.
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
-
-# Start Uvicorn, load the FastAPI object named "app" from src/api/main.py,
-# and listen on port 8000 on all network interfaces inside the container.
 CMD ["python", "-m", "uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

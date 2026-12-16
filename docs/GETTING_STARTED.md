@@ -1,133 +1,149 @@
 # Getting started
 
-How to run this project on your own computer. Pick the section for your system: **Windows**, **Ubuntu / Linux / WSL**, or **macOS**.
-Everything after Step 2 is the same on all of them.
+To **run the existing app**, follow steps 1–3 below. The serving model is included
+in the repository. Training, notebooks and their larger environment are a separate
+[course workflow](#training-and-notebooks).
+For hosting, see the [deployment guide](DEPLOYMENT_OPTIONS.md).
 
-You do **not** need to install Python yourself. `uv` downloads the right version for you.
+## 1. Install the local app tools
 
----
+You need Git, Make, [uv](https://docs.astral.sh/uv/getting-started/installation/),
+and Docker with the Compose plugin. uv can install Python when needed.
+The Make commands use Unix-style paths: use a Linux/WSL terminal for these steps.
 
-## Step 1. Install Git
+**Windows:** install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)
+and enable its [WSL integration](https://docs.docker.com/desktop/features/wsl/)
+for Ubuntu. Run the commands below inside Ubuntu, with Docker Desktop running.
+Keep the repository under your Linux home directory, such as `~/projects`.
 
-**Windows** (PowerShell):
-```powershell
-winget install --id Git.Git -e
-```
-Close and reopen PowerShell, then check:
-```powershell
-git --version
-```
+**Ubuntu / WSL:**
 
-**Ubuntu / Linux / WSL:**
 ```bash
-sudo apt update && sudo apt install -y git curl
-git --version
-```
-
-**macOS:**
-```bash
-brew install git
-```
-
-Tell Git who you are (once per computer):
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-```
-
-## Step 2. Install uv
-
-`uv` creates the project's environment and installs the exact package versions from `uv.lock`.
-
-**Windows** (PowerShell):
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
-(or `winget install --id=astral-sh.uv -e`)
-
-**Ubuntu / Linux / WSL / macOS:**
-```bash
+sudo apt update
+sudo apt install -y git curl make
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-**Close the terminal and open a new one**, then check:
+On Linux without Docker Desktop, install [Docker Engine and Compose](https://docs.docker.com/engine/install/)
+using Docker's instructions for your distribution. On macOS, use your Unix terminal
+with Git, Make, uv and Docker Desktop installed; the tested classroom setup is Linux/WSL.
+
+Close and reopen the terminal after installing tools. Check:
+
 ```bash
+git --version
 uv --version
+make --version
+docker compose version
 ```
 
-## Step 3. Get the code
+Docker Desktop or the Docker Engine service must be running before `make start`.
+
+## 2. Get the code and start the backend
 
 ```bash
-git clone https://github.com/<owner>/churn-prediction-mle.git
+git clone https://github.com/AbooMardiiyah/churn-prediction-mle.git
 cd churn-prediction-mle
+make start
 ```
 
-*WSL users:* clone inside the Linux file system (for example `~/projects`), **not** under `/mnt/c/...`. It is much faster and avoids permission quirks.
+Students using a fork should replace the repository URL with their own.
+The command builds the single backend image and starts one container. It also
+removes the old frontend Docker container if you used an earlier project version.
+Check http://localhost:8000/health for `status: ready`, or open
+http://localhost:8000/docs for the API documentation.
 
-## Step 4. Create the environment
+## 3. Start the frontend locally
+
+From the same repository directory, after `make start` finishes:
+
+```bash
+make ui
+```
+
+This creates or reuses `.venv-ui/` with Python 3.12, installs only the UI's pinned
+requirements, and runs Streamlit in this terminal. Open http://localhost:8501.
+The UI sends predictions to http://127.0.0.1:8000 by default. No frontend Docker
+container is needed, and you do not need `uv sync` to use the app.
+
+Load sample customers, assess risk, then try an uploaded CSV/Excel file or the
+single-customer form. Predictions require a running backend. Data preparation can
+still be demonstrated with the backend stopped.
+
+To shut down, press **Ctrl+C** in the Streamlit terminal, then run:
+
+```bash
+make stop
+```
+
+Run `make status` to check the backend. Run `make logs` in another terminal while
+the UI is open if you need backend logs. `make build` only builds the image.
+
+## Training and notebooks
+
+This section reproduces the course. Its datasets and fitted artifacts are required
+for the full test suite, but are not required to run the included app model.
+
+1. Create the training/development environment from the repository root:
 
 ```bash
 uv sync
-```
-
-This creates a `.venv` folder in the project and installs everything. It takes a minute the first time.
-
-The VS Code settings in this project point the Python interpreter and terminal
-environment at this `.venv`. If a terminal was opened before these settings
-were loaded, close and reopen it. If `VIRTUAL_ENV` still contains a stale path,
-clear it before running `uv`:
-
-```powershell
-Remove-Item Env:VIRTUAL_ENV -ErrorAction SilentlyContinue
-uv sync
-```
-
-## Step 5. Register the notebook kernel
-
-```bash
 uv run python -m ipykernel install --user --name churn-mle --display-name "Python (churn-mle)"
+uv run python -m src.feature_pipeline.load
 ```
 
-In **VS Code**: open the project folder, open a notebook, click **Select Kernel** (top right), choose **Jupyter Kernel**, then **Python (churn-mle)**.
-If it is not listed, choose **Python Environments** and pick the one inside `.venv`.
+`uv sync` uses `pyproject.toml` and `uv.lock` to prepare `.venv/`, separately from
+`.venv-ui/`. If Kaggle is unavailable, download the dataset from
+[the dataset page](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
+and save its CSV as `data/raw/telco_churn.csv`.
 
-*WSL users:* open VS Code **from the WSL terminal** with `code .`, and install the **WSL** extension if VS Code asks. Install the **Python** and **Jupyter** extensions when it offers to "install in WSL".
-
-## Step 6. Download the data and run the tests
+2. Open notebooks in VS Code/Jupyter and select the **Python (churn-mle)** kernel.
+   Run them in order: `00_data_split`, `01_EDA_cleaning`, `02_feature_engineering`,
+   `03_baseline_models`, then `04_xgboost_tuning`. Notebook 00 creates the data
+   splits; notebook 04 produces the selected candidate artifacts for training.
+3. Build and validate features, then train the selected model:
 
 ```bash
-uv run python -m src.feature_pipeline.load
+uv run python -m src.feature_pipeline.build
+uv run python -m src.training_pipeline.train
+```
+
+4. Export that model and its fitted encoder together, then run tests:
+
+```bash
+uv run python scripts/export_bundle.py models/week5_serving deploy/model
 uv run pytest
 ```
 
-The first command downloads the dataset from Kaggle into `data/raw/`. You should see `✅ Downloaded ...`.
-The second should show all tests passing.
+The export updates the four serving JSON files. The parity tests compare their
+predictions and features with the fitted training artifacts. Keep the holdout
+reserved for final evaluation. After exporting a changed model, `make start`
+rebuilds the backend to use it; commit the JSON bundle when publishing that model.
 
-## Step 7. Run the notebooks in order
+## Update an existing checkout
 
-1. `notebooks/00_data_split.ipynb`, then
-2. `notebooks/01_EDA_cleaning.ipynb`
-
-Use **Run All**, or run cell by cell with `Shift+Enter`.
-
-## Every week after this
+Stop any previous local Streamlit process with Ctrl+C before starting another.
 
 ```bash
-git pull        # get the new code
-uv sync         # install any new packages
+git pull
+make start
+make ui
 ```
 
----
+For course work, also run `uv sync` when training dependencies change. To update
+runtime dependencies, edit the API/UI `.in` files and run `make lock`; commit both
+inputs and generated `.txt` files. See the [dependency table](../README.md#dependencies).
 
 ## Troubleshooting
 
-| Problem | What to try |
+| Problem | What to check |
 |---|---|
-| `uv: command not found` / `'uv' is not recognized` | Close the terminal and open a new one. On Linux you can also run `source $HOME/.local/bin/env` |
-| `git: command not found` | Redo Step 1, then open a new terminal |
-| PowerShell says "running scripts is disabled" | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then retry |
-| Kernel "Python (churn-mle)" not in the list | Run Step 5 again, then in VS Code press `Ctrl+Shift+P` → **Developer: Reload Window** |
-| `ModuleNotFoundError: No module named 'src'` | Run `uv sync` from the project folder. Make sure the kernel is **Python (churn-mle)** |
-| Kaggle download fails (network or firewall) | Download the CSV by hand from <https://www.kaggle.com/datasets/blastchar/telco-customer-churn> and save it as `data/raw/telco_churn.csv` |
-| `uv sync` is very slow or shows a "hardlink" warning on WSL | The project is under `/mnt/c`. Move it into the Linux home folder, or run `export UV_LINK_MODE=copy` |
-| Something is broken and you cannot tell why | Delete the `.venv` folder and run `uv sync` again. It is safe, nothing of yours is stored there |
+| `uv` or `make` not found | Reopen the terminal; install tools inside the WSL/Linux environment where commands run |
+| Docker daemon unavailable | Start Docker Desktop/Engine; on Windows check WSL integration |
+| Port 8000 already in use | Check `docker ps`; stop the duplicate API before using the project container |
+| Port 8501 already in use | Stop the existing Streamlit process; `make start` removes the old project frontend container |
+| UI opens but scoring fails | Check `/health`, then backend logs; verify `CHURN_API_URL` if you changed it |
+| Notebook cannot import `src` | Open the repository root and select the project's training kernel |
+| Tests report missing data/artifacts | Complete the training/notebook workflow before running the full course suite |
+| UI dependencies need a clean install | Stop Streamlit, remove only `.venv-ui/`, and run `make ui` again |
+| Training environment needs a clean install | Stop notebook kernels, remove only `.venv/`, and run `uv sync` again |

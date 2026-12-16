@@ -1,12 +1,17 @@
-.venv/
+/data/
+/mlruns/
+
+models/**
+
+# Python caches
 __pycache__/
 *.py[cod]
-.ipynb_checkpoints/
-.pytest_cache/
+
+# Local Streamlit credentials; set hosted values in the Cloud dashboard.
+.streamlit/secrets.toml
 .env
 .env.*
 !.env.example
-/data/
-/models/*.joblib
-/models/week5_features/
-/mlruns/
+/.venv-ui/
+/.venv/
+/temp/

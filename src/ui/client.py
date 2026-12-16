@@ -16,10 +16,12 @@ class PredictionError(Exception):
 
 
 class PredictionClient:
-    def __init__(self, base_url=None):
-        self.base_url = (base_url or os.environ.get("CHURN_API_URL", "http://127.0.0.1:8000")).rstrip("/")
+    def __init__(self, base_url=None, *, settings=None):
+        self.base_url = (base_url or os.environ.get("CHURN_API_URL")
+                         or (settings or {}).get("CHURN_API_URL")
+                         or "http://127.0.0.1:8000").rstrip("/")
 
-    def _request(self, path, payload=None):
+    def _request(self, path, payload=None, *, timeout=60):
         request = Request(
             self.base_url + path,
             data=json.dumps(payload, allow_nan=False).encode() if payload is not None else None,
@@ -27,7 +29,7 @@ class PredictionClient:
             method="POST" if payload is not None else "GET",
         )
         try:
-            with urlopen(request, timeout=60) as response:
+            with urlopen(request, timeout=timeout) as response:
                 return json.load(response)
         except HTTPError as exc:
             if exc.code == 422:
@@ -39,7 +41,8 @@ class PredictionClient:
             raise PredictionError("The assessment service returned an unreadable response. Please try again.") from exc
 
     def health(self):
-        response = self._request("/health")
+        # A free hosting instance can take about a minute to wake from idle.
+        response = self._request("/health", timeout=120)
         if not isinstance(response, dict) or response.get("status") != "ready" or not response.get("model_version"):
             raise PredictionError("The assessment service is starting up. Please try again shortly.")
         return response

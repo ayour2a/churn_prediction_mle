@@ -1,4 +1,4 @@
-"""Run: uv run uvicorn src.api.main:app --host 127.0.0.1 --port 8000"""
+"""FastAPI backend: run make start; run Streamlit separately with make ui."""
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from src.api.schemas import Customer, BatchRequest, Prediction
@@ -9,8 +9,11 @@ def create_app(bundle_dir=BUNDLE_DIR):
     async def lifespan(app):
         # Load once at startup; a missing/broken bundle prevents a falsely healthy server.
         app.state.predictor = Predictor(bundle_dir)
-        yield
-        del app.state.predictor
+        try:
+            yield
+        finally:
+            app.state.predictor.model.close()
+            del app.state.predictor
 
     app = FastAPI(title="Churn Prediction API", version="0.1.0", lifespan=lifespan)
 

@@ -1,0 +1,12 @@
+# Render: New > Blueprint > select this repository. Root directory stays blank.
+services:
+  - type: web
+    name: churn-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8000"

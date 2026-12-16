@@ -17,7 +17,7 @@ def run():
     # holdout = pd.read_csv(RAW_DIR / "holdout.csv")
     validate_data(train, REPORT_DIR / "train_incoming.json")
     validate_data(evaluation, REPORT_DIR / "eval_incoming.json")
-    #validate_data(holdout, REPORT_DIR / "holdout_incoming.json")
+    #validate_data(....)
 
     train, evaluation = clean(train), clean(evaluation)
     validate_data(train, REPORT_DIR / "train_cleaned.json", cleaned=True)

@@ -67,6 +67,17 @@ def test_inconsistent_results_are_rejected(change):
 def test_health_uses_readiness_endpoint(monkeypatch):
     def send(request, timeout):
         assert request.full_url.endswith("/health") and request.method == "GET"
+        assert timeout == 120
         return BytesIO(b'{"status":"ready","model_version":"test-v1"}')
     monkeypatch.setattr(client, "urlopen", send)
     assert PredictionClient().health()["model_version"] == "test-v1"
+
+
+def test_cloud_settings_and_local_environment_select_same_client_configuration(monkeypatch):
+    monkeypatch.delenv("CHURN_API_URL", raising=False)
+    settings = {"CHURN_API_URL": "https://churn-example.onrender.com/"}
+    assert PredictionClient(settings=settings).base_url == "https://churn-example.onrender.com"
+    assert PredictionClient().base_url == "http://127.0.0.1:8000"
+    monkeypatch.setenv("CHURN_API_URL", "http://api:8000")
+    assert PredictionClient(settings=settings).base_url == "http://api:8000"
+    assert PredictionClient("https://explicit.example", settings=settings).base_url == "https://explicit.example"
